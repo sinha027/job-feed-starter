@@ -13,8 +13,6 @@ A Python job feed project that cleans job listings and helps freshers find suita
 python -m pytest -q
 
 ## Run the website
-python manage.py runserver
-
-Open## Live Website
-
-https://job-feed-starter-pu7v.onrender.com/ in your browser.
+Live Website
+https://job-feed-starter-pu7v.onrender.com/
+in your browser.

@@ -17,4 +17,4 @@ python manage.py runserver
 
 Open## Live Website
 
-https://job-feed-starter-pu7v.onrender.com/in your browser.
+https://job-feed-starter-pu7v.onrender.com/ in your browser.

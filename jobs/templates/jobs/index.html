@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freshers Job Feed</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183b66;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .job {
+            background: white;
+            padding: 18px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px #00000010;
+        }
+
+        .job h2 {
+            margin: 0 0 8px;
+            color: #183b66;
+            font-size: 20px;
+        }
+
+        .job p {
+            margin: 6px 0;
+        }
+
+        .job a {
+            display: inline-block;
+            margin-top: 10px;
+            color: #075db5;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Freshers Job Feed</h1>
+        <p>Find your next opportunity.</p>
+
+        <div class="filters">
+            <input
+                type="text"
+                id="role"
+                placeholder="Search job title..."
+            >
+            <input
+                type="text"
+                id="city"
+                placeholder="Filter by city..."
+            >
+        </div>
+
+        <p id="status">Loading jobs...</p>
+        <section id="job-list"></section>
+    </main>
+
+    <script>
+        const roleInput = document.getElementById("role");
+        const cityInput = document.getElementById("city");
+        const jobList = document.getElementById("job-list");
+        const status = document.getElementById("status");
+
+        async function loadJobs() {
+            const params = new URLSearchParams();
+
+            if (roleInput.value.trim()) {
+                params.set("q", roleInput.value.trim());
+            }
+
+            if (cityInput.value.trim()) {
+                params.set("city", cityInput.value.trim());
+            }
+
+            status.textContent = "Loading jobs...";
+            jobList.replaceChildren();
+
+            try {
+                const response = await fetch(`/jobs/?${params.toString()}`);
+
+                if (!response.ok) {
+                    throw new Error("Could not load jobs");
+                }
+
+                const jobs = await response.json();
+
+                status.textContent = `${jobs.length} jobs found`;
+
+                jobs.forEach(job => {
+                    const card = document.createElement("article");
+                    card.className = "job";
+
+                    const title = document.createElement("h2");
+                    title.textContent = job.title;
+
+                    const company = document.createElement("p");
+                    company.textContent = `Company: ${job.company}`;
+
+                    const city = document.createElement("p");
+                    city.textContent = `City: ${job.city}`;
+
+                    const experience = document.createElement("p");
+                    experience.textContent = `Experience: ${job.experience}`;
+
+                    const posted = document.createElement("p");
+                    posted.textContent = `Posted: ${job.posted_on}`;
+
+                    const link = document.createElement("a");
+                    link.href = job.url;
+                    link.textContent = "View job";
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+
+                    card.append(title, company, city, experience, posted, link);
+                    jobList.appendChild(card);
+                });
+
+            } catch (error) {
+                status.textContent = "Unable to load jobs. Please try again.";
+            }
+        }
+
+        roleInput.addEventListener("input", loadJobs);
+        cityInput.addEventListener("input", loadJobs);
+
+        loadJobs();
+    </script>
+</body>
+</html>
